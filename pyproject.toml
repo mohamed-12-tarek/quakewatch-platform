@@ -1,0 +1,39 @@
+[project]
+name = "quakewatch"
+version = "0.1.0"
+description = "QuakeWatch - real-time global earthquake intelligence platform"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "ruff>=0.8,<1",
+    "pyyaml>=6,<7",
+    "jinja2>=3.1,<4",
+    "psycopg2-binary>=2.9,<3",
+]
+# Real Spark tests (tests/spark) need a JVM and the same PySpark as the images.
+spark = [
+    "pyspark==4.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "integration: needs a reachable PostgreSQL (see tests/conftest.py)",
+    "spark: runs a local Spark session (needs pyspark and a JVM; ~1 minute)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# Long lines are SQL/HTML string literals; formatting them would hurt readability.
+ignore = ["E501"]

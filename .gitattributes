@@ -1,0 +1,6 @@
+# Container-facing files must stay LF even when Windows checks them out with CRLF:
+# a CRLF shell script fails inside Linux ("syntax error" / exit 2, "bash\r: not found").
+*.sh      text eol=lf
+Dockerfile text eol=lf
+*.conf    text eol=lf
+*.png     binary
