@@ -43,6 +43,10 @@ QuakeWatch is an end-to-end streaming data platform for global seismic activity.
 
 ## Architecture
 
+<p align="center">
+  <img width="1000" height="563" alt="architecture-animated" src="https://github.com/user-attachments/assets/a42b4584-8c21-47de-bef2-f772c23fc5d9" />
+</p>
+
 ```mermaid
 flowchart TD
     A[USGS API] -->|poll every 60 s| B[Python ingestion bridge]
