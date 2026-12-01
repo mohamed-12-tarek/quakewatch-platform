@@ -1,3 +1,7 @@
+<div align="center">
+  <h1>QuakeWatch Platform</h1>
+  <p><strong>Real-Time Seismic Intelligence & Geospatial Streaming Pipeline</strong></p>
+</div>
 <p align="center">
   <img width="2560" height="1280" alt="cover" src="https://github.com/user-attachments/assets/c2f4a68d-83bd-4943-9eff-aaed372b1a5a" />
 </p>
