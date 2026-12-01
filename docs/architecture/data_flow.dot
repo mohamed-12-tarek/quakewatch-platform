@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=TB; fontname="Helvetica"; pad=0.3; nodesep=0.35
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, fillcolor="#EEF6FB", color="#1B3A4B"]
+  edge [fontname="Helvetica", fontsize=9, color="#1B3A4B"]
+  labelloc=t; label="QuakeWatch - data flow, keys and checkpoints"; fontsize=14
+  raw [label="quake.raw  (key = event_id)", shape=cylinder, fillcolor="#E4F5E1"]
+  parse [label="from_json(EVENT_SCHEMA) + try_parse_json\nmalformed rows kept verbatim"]
+  derive [label="cast, event_ts (UTC), event_date, event_hour,\ngrid_cell = round(lat,1)_round(lon,1)"]
+  valid [label="valid_event_condition"]
+  bronze [label="Bronze Parquet\ncheckpoint /checkpoints/bronze", shape=folder]
+  dedup [label="withWatermark(event_ts, 2h)\ndropDuplicatesWithinWatermark(event_id)"]
+  silver [label="Silver Parquet\n/checkpoints/silver", shape=folder]
+  ev [label="earthquake_events\nUPSERT pk=event_id\n/checkpoints/serving", shape=cylinder, fillcolor="#DDEBFA"]
+  agg [label="5 min window / 1 min slide x grid_cell\nearthquake_aggregates pk=(window_start,window_end,grid_cell)\n/checkpoints/aggregates", shape=cylinder, fillcolor="#DDEBFA"]
+  reg [label="regional tumbling windows + z-score baseline\nregional_statistics pk=(window_start,grid_cell)\n/checkpoints/regional_statistics", shape=cylinder, fillcolor="#DDEBFA"]
+  al [label="alert rules: STRONG>=4.5, MAJOR>=6.0,\nSPIKE (z), HOTSPOT (count)\nalert_id = sha256(type:event | type:cell:window)\n/checkpoints/alerts", fillcolor="#FFF0D0"]
+  alt [label="quake.alerts  +  earthquake_alerts pk=alert_id", shape=cylinder, fillcolor="#FFF0D0"]
+  dlq [label="DLQ envelope: dlq_id = sha256(topic:partition:offset:ts:reason)\nquake.dlq + dlq_events\n/checkpoints/dlq", shape=cylinder, fillcolor="#FDE4E1"]
+  raw -> parse -> derive -> valid
+  parse -> dlq [label="malformed"]; valid -> dlq [label="invalid"]
+  derive -> bronze; valid -> dedup [label="valid"]
+  dedup -> silver; dedup -> ev; dedup -> agg; dedup -> reg; dedup -> al
+  reg -> alt; al -> alt
+}

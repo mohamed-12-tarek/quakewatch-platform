@@ -1,0 +1,32 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; bgcolor="white"; nodesep=0.45; ranksep=0.7; pad=0.3
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#EEF6FB", color="#1B3A4B"]
+  edge [fontname="Helvetica", fontsize=9, color="#1B3A4B"]
+  labelloc=t; label="QuakeWatch - system architecture (Docker Compose, network quakewatch_net)"; fontsize=14
+
+  usgs [label="USGS all_hour.geojson\n(polled every 60 s)", fillcolor="#FFF4D6"]
+  subgraph cluster_ing { label="Ingestion"; style=dashed; color="#888888"
+    bridge [label="Python bridge\n(normalise, retries)"]
+    nifi   [label="Apache NiFi 2.12\nListenHTTP > ValidateRecord"]
+  }
+  subgraph cluster_k { label="Kafka 4.3.1 (KRaft)"; style=dashed; color="#888888"
+    raw    [label="quake.raw\n3 partitions, key=event_id", shape=cylinder, fillcolor="#E4F5E1"]
+    dlq    [label="quake.dlq", shape=cylinder, fillcolor="#FDE4E1"]
+    alerts [label="quake.alerts", shape=cylinder, fillcolor="#FFF0D0"]
+  }
+  spark [label="Spark 4.3 Structured Streaming\nexplicit schema, dedup (watermark),\nwindows, alert rules, foreachBatch", fillcolor="#E8E4F8"]
+  subgraph cluster_lake { label="Data lake (Parquet volume)"; style=dashed; color="#888888"
+    bronze [label="Bronze", shape=folder]; silver [label="Silver\n(event_date=...)", shape=folder]; gold [label="Gold", shape=folder]
+  }
+  pg  [label="PostgreSQL 17\nquakewatch_db", shape=cylinder, fillcolor="#DDEBFA"]
+  st  [label="Streamlit :8501\n(reads PostgreSQL only)", fillcolor="#D9F2F4"]
+  af  [label="Airflow (daily)\nfreshness > Spark batch > SQL checks", fillcolor="#F6E3F0"]
+
+  usgs -> bridge -> nifi
+  nifi -> raw [label="valid"]; nifi -> dlq [label="invalid"]
+  raw -> spark
+  spark -> bronze; spark -> silver; spark -> pg [label="upserts"]; spark -> alerts; spark -> dlq [label="spark-side invalid", style=dashed]
+  alerts -> pg [style=invis]
+  pg -> st
+  af -> silver [label="read prev. UTC day"]; af -> gold [label="write"]; af -> pg [label="daily_gold upsert"]
+}

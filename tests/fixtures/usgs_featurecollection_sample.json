@@ -1,0 +1,37 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1795740360000,
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
+    "title": "TEST FIXTURE - not live USGS data",
+    "status": 200,
+    "api": "1.10.3",
+    "count": 2
+  },
+  "features": [
+    {
+      "id": "us7000test01",
+      "properties": {
+        "mag": 4.8,
+        "place": "Test region A (fixture)",
+        "time": 1795740300000,
+        "updated": 1795740360000,
+        "type": "earthquake",
+        "status": "reviewed"
+      },
+      "geometry": { "type": "Point", "coordinates": [32.55, 29.9, 12.5] }
+    },
+    {
+      "id": "us7000test02",
+      "properties": {
+        "mag": 2.1,
+        "place": "Test region B (fixture)",
+        "time": 1795739400000,
+        "updated": 1795739460000,
+        "type": "earthquake",
+        "status": "automatic"
+      },
+      "geometry": { "type": "Point", "coordinates": [-120.25, 35.75, 5.0] }
+    }
+  ]
+}
