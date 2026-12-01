@@ -1,0 +1,12 @@
+{
+  "id": "us7000badcoords",
+  "properties": {
+    "mag": 3.3,
+    "place": "Test region (fixture)",
+    "time": 1795740300000,
+    "updated": 1795740360000,
+    "type": "earthquake",
+    "status": "reviewed"
+  },
+  "geometry": { "type": "Point", "coordinates": [229.9, 32.55, 10.0] }
+}

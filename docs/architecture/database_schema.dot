@@ -1,0 +1,14 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; pad=0.3
+  node [shape=plaintext, fontname="Helvetica", fontsize=10]
+  labelloc=t; label="QuakeWatch - PostgreSQL schema (quakewatch_db)"; fontsize=14
+  t1 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#DDEBFA"><b>earthquake_events</b></td></tr><tr><td align="left"><u>event_id</u> PK<br align="left"/>magnitude, place, longitude, latitude<br align="left"/>depth_km, event_time, event_type, status<br align="left"/>source, ingest_time, processed_at<br align="left"/></td></tr></table>>]
+  t2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#DDEBFA"><b>earthquake_aggregates</b></td></tr><tr><td align="left"><u>window_start, window_end, grid_cell</u> PK<br align="left"/>event_count, avg/max_magnitude, avg_depth<br align="left"/></td></tr></table>>]
+  t3 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#FFF0D0"><b>earthquake_alerts</b></td></tr><tr><td align="left"><u>alert_id</u> PK<br align="left"/>event_id (no FK), grid_cell, alert_type<br align="left"/>severity, description, magnitude<br align="left"/>anomaly_score, detected_at<br align="left"/></td></tr></table>>]
+  t4 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#DDEBFA"><b>regional_statistics</b></td></tr><tr><td align="left"><u>window_start, grid_cell</u> PK<br align="left"/>event_count, avg/max_magnitude<br align="left"/>anomaly_score, baseline_samples, is_hotspot<br align="left"/></td></tr></table>>]
+  t5 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#E4F5E1"><b>daily_gold</b> (Airflow)</td></tr><tr><td align="left"><u>event_date, grid_cell</u> PK<br align="left"/>total_events, avg/max/min_magnitude, total_alerts<br align="left"/></td></tr></table>>]
+  t6 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#FDE4E1"><b>dlq_events</b></td></tr><tr><td align="left"><u>dlq_id</u> PK<br align="left"/>event_id, error_reason, source<br align="left"/>ingest_time, payload<br align="left"/></td></tr></table>>]
+  t7 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3"><tr><td bgcolor="#EEEEEE"><b>pipeline_metrics</b></td></tr><tr><td align="left"><u>metric_id</u> PK<br align="left"/>component, metric_name, metric_value<br align="left"/>recorded_at, details (jsonb)<br align="left"/></td></tr></table>>]
+  t1 -> t3 [style=dashed, label="logical link only"]
+  t2 -> t4 [style=invis]; t3 -> t5 [style=dashed, label="alert counts"]
+}
